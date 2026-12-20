@@ -1,0 +1,73 @@
+<?php
+
+namespace App\Notifications\Teams;
+
+use App\Models\TeamInvitation as TeamInvitationModel;
+use App\Models\User;
+use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Notifications\Notification;
+
+class TeamInvitation extends Notification
+{
+    /**
+     * Create a new notification instance.
+     */
+    public function __construct(public TeamInvitationModel $invitation)
+    {
+        //
+    }
+
+    /**
+     * Get the notification's delivery channels.
+     *
+     * @return array<int, string>
+     */
+    public function via(object $notifiable): array
+    {
+        return ['mail'];
+    }
+
+    /**
+     * Get the mail representation of the notification.
+     */
+    public function toMail(object $notifiable): MailMessage
+    {
+        $team = $this->invitation->team;
+        $inviter = $this->invitation->inviter;
+        $existingUser = User::query()
+            ->whereRaw('LOWER(email) = ?', [strtolower($this->invitation->email)])
+            ->exists();
+        $invitationUrl = $existingUser
+            ? route('login', ['invitation' => $this->invitation->code])
+            : route('register', ['invitation' => $this->invitation->code]);
+
+        return (new MailMessage)
+            ->subject(__("You've been invited to join :teamName", ['teamName' => $team->name]))
+            ->line(__(':inviterName has invited you to join the :teamName team.', [
+                'inviterName' => $inviter->name,
+                'teamName' => $team->name,
+            ]))
+            ->line($existingUser
+                ? __('Log in and visit your dashboard to accept or decline this invitation.')
+                : __('Create an account to join this team. Your invitation will verify your email address.'))
+            ->action(
+                $existingUser ? __('Log in') : __('Register'),
+                $invitationUrl,
+            );
+    }
+
+    /**
+     * Get the array representation of the notification.
+     *
+     * @return array<string, mixed>
+     */
+    public function toArray(object $notifiable): array
+    {
+        return [
+            'invitation_id' => $this->invitation->id,
+            'team_id' => $this->invitation->team_id,
+            'team_name' => $this->invitation->team->name,
+            'role' => $this->invitation->role->value,
+        ];
+    }
+}
