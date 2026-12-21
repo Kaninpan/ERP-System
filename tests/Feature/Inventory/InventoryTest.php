@@ -20,20 +20,20 @@ test('team admins can receive and issue stock with movement history', function (
     $this->actingAs($user)
         ->post(route('inventory.movements.store', [$team->slug, $product->id]), [
             'type' => 'receipt',
-            'quantity' => '10.500',
+            'quantity' => '10',
             'note' => 'Initial delivery',
         ])
         ->assertRedirect(route('inventory.index', $team->slug));
 
     $this->post(route('inventory.movements.store', [$team->slug, $product->id]), [
         'type' => 'issue',
-        'quantity' => '3.250',
+        'quantity' => '3',
         'note' => 'Order fulfillment',
     ])->assertRedirect(route('inventory.index', $team->slug));
 
     $this->assertDatabaseHas('products', [
         'id' => $product->id,
-        'stock_quantity' => '7.250',
+        'stock_quantity' => '7.000',
     ]);
     $this->assertDatabaseCount('stock_movements', 2);
     $this->assertDatabaseHas('stock_movements', [
@@ -41,7 +41,7 @@ test('team admins can receive and issue stock with movement history', function (
         'product_id' => $product->id,
         'user_id' => $user->id,
         'type' => 'issue',
-        'quantity' => '3.250',
+        'quantity' => '3.000',
         'note' => 'Order fulfillment',
     ]);
 
@@ -49,7 +49,7 @@ test('team admins can receive and issue stock with movement history', function (
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('inventory/adjust')
-            ->where('product.stockQuantity', '7.250')
+            ->where('product.stockQuantity', '7.000')
             ->has('movements', 2),
         );
 });
@@ -67,22 +67,29 @@ test('stock cannot be issued beyond the available balance', function () {
     ]);
 
     $this->actingAs($user)
+        ->from(route('inventory.edit', [$team->slug, $product->id]))
         ->post(route('inventory.movements.store', [$team->slug, $product->id]), [
             'type' => 'receipt',
-            'quantity' => '1.500',
+            'quantity' => '1.5',
         ])
+        ->assertSessionHasErrors('quantity');
+
+    $this->post(route('inventory.movements.store', [$team->slug, $product->id]), [
+        'type' => 'receipt',
+        'quantity' => '1',
+    ])
         ->assertRedirect();
 
     $this->from(route('inventory.edit', [$team->slug, $product->id]))
         ->post(route('inventory.movements.store', [$team->slug, $product->id]), [
             'type' => 'issue',
-            'quantity' => '2.000',
+            'quantity' => '2',
         ])
         ->assertSessionHasErrors('quantity');
 
     $this->assertDatabaseHas('products', [
         'id' => $product->id,
-        'stock_quantity' => '1.500',
+        'stock_quantity' => '1.000',
     ]);
     $this->assertDatabaseCount('stock_movements', 1);
 });

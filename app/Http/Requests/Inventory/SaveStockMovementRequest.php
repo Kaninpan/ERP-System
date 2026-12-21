@@ -26,10 +26,9 @@ class SaveStockMovementRequest extends FormRequest
             'type' => ['required', Rule::in(['receipt', 'issue'])],
             'quantity' => [
                 'required',
-                'numeric',
-                'decimal:0,3',
-                'gt:0',
-                'max:999999999.999',
+                'integer',
+                'min:1',
+                'max:999999999',
             ],
             'note' => ['nullable', 'string', 'max:500'],
         ];

@@ -1,6 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
 import { Boxes, PackagePlus } from 'lucide-react';
-import Heading from '@/components/heading';
 import type { ProductTeam } from '@/components/products/product-form';
 import { Button } from '@/components/ui/button';
 import { create as createProduct } from '@/routes/products';
@@ -24,6 +23,7 @@ type Props = {
         next_page_url: string | null;
         current_page: number;
         last_page: number;
+        total: number;
     };
 };
 
@@ -42,98 +42,114 @@ export default function InventoryIndex({
         <>
             <Head title="คลังสินค้า" />
 
-            <div className="mx-auto w-full max-w-7xl space-y-6 px-5 py-8 md:px-8">
-                <Heading
-                    title="คลังสินค้า"
-                    description={`ยอดคงเหลือสินค้าในทีม ${team.name}`}
-                />
+            <main className="mx-auto w-full max-w-5xl space-y-6 px-5 py-8 md:px-8">
+                <header className="flex flex-wrap items-end justify-between gap-4">
+                    <div>
+                        <p className="text-sm text-muted-foreground">
+                            ทีม {team.name}
+                        </p>
+                        <h1 className="mt-1 text-2xl font-semibold tracking-tight">
+                            คลังสินค้า
+                        </h1>
+                        <p className="mt-1 text-sm text-muted-foreground">
+                            จำนวนในคลังแสดงตามหน่วยนับของสินค้า
+                        </p>
+                    </div>
+                    <span className="rounded-full bg-slate-100 px-3 py-1.5 text-sm text-slate-600">
+                        สินค้าทั้งหมด {products.total} รายการ
+                    </span>
+                </header>
 
                 {products.data.length > 0 ? (
-                    <div className="overflow-x-auto rounded-lg border bg-white">
-                        <table className="w-full text-left text-sm">
-                            <thead className="bg-muted/50 text-muted-foreground">
-                                <tr>
-                                    <th className="px-4 py-3 font-medium">
-                                        SKU
-                                    </th>
-                                    <th className="px-4 py-3 font-medium">
-                                        สินค้า
-                                    </th>
-                                    <th className="px-4 py-3 font-medium">
-                                        หมวดหมู่
-                                    </th>
-                                    <th className="px-4 py-3 text-right font-medium">
-                                        คงเหลือ
-                                    </th>
-                                    {canManageInventory ? (
-                                        <th className="px-4 py-3">
-                                            <span className="sr-only">
-                                                การจัดการ
-                                            </span>
-                                        </th>
-                                    ) : null}
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y">
-                                {products.data.map((product) => (
-                                    <tr key={product.id}>
-                                        <td className="px-4 py-3 font-mono text-xs whitespace-nowrap">
-                                            {product.sku}
-                                        </td>
-                                        <td className="min-w-48 px-4 py-3">
-                                            <div className="font-medium">
+                    <section className="space-y-3">
+                        {products.data.map((product) => {
+                            const hasStock = Number(product.stockQuantity) > 0;
+
+                            return (
+                                <article
+                                    key={product.id}
+                                    className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:px-5"
+                                >
+                                    <div className="flex min-w-0 flex-1 items-start gap-3">
+                                        <span className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
+                                            <Boxes className="size-5" />
+                                        </span>
+                                        <div className="min-w-0">
+                                            <h2 className="truncate font-semibold">
                                                 {product.name}
-                                            </div>
-                                        </td>
-                                        <td className="px-4 py-3 text-muted-foreground">
-                                            {product.categoryName ?? '-'}
-                                        </td>
-                                        <td className="px-4 py-3 text-right font-semibold tabular-nums">
-                                            {formatQuantity(
-                                                product.stockQuantity,
-                                            )}{' '}
-                                            <span className="font-normal text-muted-foreground">
-                                                {product.unit}
-                                            </span>
-                                        </td>
-                                        {canManageInventory ? (
-                                            <td className="px-4 py-3 text-right">
-                                                <Button
-                                                    variant="outline"
-                                                    size="sm"
-                                                    asChild
-                                                >
-                                                    <Link
-                                                        href={edit([
-                                                            team.slug,
-                                                            product.id,
-                                                        ])}
-                                                    >
-                                                        ปรับสต็อก
-                                                    </Link>
-                                                </Button>
-                                            </td>
-                                        ) : null}
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
+                                            </h2>
+                                            <p className="mt-1 text-xs text-muted-foreground">
+                                                รหัส {product.sku}
+                                                {product.categoryName
+                                                    ? ` · ${product.categoryName}`
+                                                    : ''}
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <div className="flex items-center justify-between gap-4 rounded-xl bg-slate-50 px-4 py-3 sm:min-w-48">
+                                        <div>
+                                            <p className="text-xs text-muted-foreground">
+                                                คงเหลือ
+                                            </p>
+                                            <p className="mt-0.5 text-xl font-semibold tabular-nums">
+                                                {formatQuantity(
+                                                    product.stockQuantity,
+                                                )}{' '}
+                                                <span className="text-sm font-normal text-muted-foreground">
+                                                    {product.unit}
+                                                </span>
+                                            </p>
+                                        </div>
+                                        <span
+                                            className={
+                                                hasStock
+                                                    ? 'size-2 rounded-full bg-emerald-500'
+                                                    : 'size-2 rounded-full bg-slate-300'
+                                            }
+                                            aria-label={
+                                                hasStock ? 'มีสินค้า' : 'หมด'
+                                            }
+                                        />
+                                    </div>
+
+                                    {canManageInventory ? (
+                                        <Button
+                                            variant="outline"
+                                            className="sm:min-w-32"
+                                            asChild
+                                        >
+                                            <Link
+                                                href={edit([
+                                                    team.slug,
+                                                    product.id,
+                                                ])}
+                                            >
+                                                จัดการจำนวน
+                                            </Link>
+                                        </Button>
+                                    ) : null}
+                                </article>
+                            );
+                        })}
+                    </section>
                 ) : (
-                    <div className="flex flex-col items-center justify-center rounded-lg border border-dashed bg-white px-6 py-16 text-center">
-                        <Boxes className="mb-4 size-10 text-muted-foreground" />
-                        <h2 className="font-medium">ยังไม่มีสินค้าในคลัง</h2>
+                    <section className="rounded-2xl border border-dashed bg-white px-6 py-14 text-center">
+                        <span className="mx-auto flex size-12 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
+                            <Boxes className="size-6" />
+                        </span>
+                        <h2 className="mt-4 font-semibold">ยังไม่มีสินค้าในคลัง</h2>
                         <p className="mt-1 text-sm text-muted-foreground">
-                            เพิ่มสินค้าเพื่อเริ่มจัดการยอดคงเหลือ
+                            เพิ่มสินค้าเพื่อเริ่มจัดการจำนวนในคลัง
                         </p>
                         {canManageInventory ? (
-                            <Button className="mt-5" asChild>
+                            <Button className="mt-4" asChild>
                                 <Link href={createProduct(team.slug)}>
                                     <PackagePlus /> เพิ่มสินค้า
                                 </Link>
                             </Button>
                         ) : null}
-                    </div>
+                    </section>
                 )}
 
                 {products.last_page > 1 ? (
@@ -163,7 +179,7 @@ export default function InventoryIndex({
                         )}
                     </div>
                 ) : null}
-            </div>
+            </main>
         </>
     );
 }

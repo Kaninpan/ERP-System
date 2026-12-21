@@ -122,11 +122,15 @@ export default function ProductForm({
                             <Input
                                 id="unit"
                                 name="unit"
-                                defaultValue={product?.unit ?? 'pcs'}
+                                defaultValue={product?.unit ?? ''}
+                                placeholder="ระบุหน่วยนับ เช่น ชิ้น, กล่อง, กิโลกรัม"
                                 maxLength={32}
                                 required
                             />
                             <InputError message={errors.unit} />
+                            <p className="text-xs text-muted-foreground">
+                                หน่วยนี้จะแสดงในยอดคงเหลือและจำนวนรับเข้า/เบิกออกในคลังสินค้า
+                            </p>
                         </div>
 
                         <div className="grid gap-4 sm:grid-cols-2">

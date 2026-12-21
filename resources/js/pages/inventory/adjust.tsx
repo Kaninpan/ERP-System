@@ -1,12 +1,13 @@
 import { Form, Head, Link } from '@inertiajs/react';
-import { ArrowDownToLine, ArrowUpFromLine } from 'lucide-react';
-import Heading from '@/components/heading';
+import { ArrowDownToLine, ArrowLeft, ArrowUpFromLine } from 'lucide-react';
+import { useState } from 'react';
 import InputError from '@/components/input-error';
 import type { ProductTeam } from '@/components/products/product-form';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { edit, index, movements } from '@/routes/inventory';
+import { store as saveMovement } from '@/routes/inventory/movements';
+import { edit, index } from '@/routes/inventory';
 
 type InventoryProduct = {
     id: number;
@@ -52,192 +53,301 @@ export default function InventoryAdjust({
     product: InventoryProduct;
     movements: StockMovement[];
 }) {
+    const [movementType, setMovementType] = useState<'receipt' | 'issue'>(
+        'receipt',
+    );
+    const [quantity, setQuantity] = useState('');
+    const currentQuantity = Number(product.stockQuantity);
+    const movementQuantity = Number(quantity);
+    const quantityText = quantity.trim();
+    const isWholeNumber = /^\d+$/.test(quantityText);
+    const hasValidQuantity =
+        isWholeNumber && movementQuantity > 0 && movementQuantity <= 999999999;
+    const hasInvalidQuantity = quantityText !== '' && !hasValidQuantity;
+    const exceedsAvailableStock =
+        movementType === 'issue' &&
+        hasValidQuantity &&
+        movementQuantity > currentQuantity;
+    const projectedQuantity =
+        movementType === 'receipt'
+            ? currentQuantity + movementQuantity
+            : currentQuantity - movementQuantity;
+
     return (
         <>
-            <Head title={`ปรับสต็อก ${product.name}`} />
+            <Head title={`จัดการจำนวน ${product.name}`} />
 
-            <div className="mx-auto w-full max-w-7xl space-y-8 px-5 py-8 md:px-8">
-                <Heading
-                    title="ปรับสต็อกสินค้า"
-                    description={`${product.name} (${product.sku})`}
-                />
+            <main className="mx-auto w-full max-w-3xl space-y-5 px-5 py-8 md:px-8">
+                <Link
+                    href={index(team.slug)}
+                    className="inline-flex items-center gap-2 text-sm text-muted-foreground transition hover:text-foreground"
+                >
+                    <ArrowLeft className="size-4" />
+                    กลับคลังสินค้า
+                </Link>
 
-                <section className="max-w-2xl rounded-2xl border bg-white p-6 shadow-sm">
-                    <div className="mb-6 flex items-end justify-between gap-4">
-                        <div>
-                            <p className="text-sm text-muted-foreground">
-                                ยอดคงเหลือปัจจุบัน
-                            </p>
-                            <p className="mt-1 text-3xl font-semibold tabular-nums">
-                                {formatQuantity(product.stockQuantity)}{' '}
-                                <span className="text-base font-normal text-muted-foreground">
-                                    {product.unit}
-                                </span>
-                            </p>
-                        </div>
-                        {product.categoryName ? (
-                            <span className="rounded-full bg-muted px-3 py-1 text-xs text-muted-foreground">
-                                {product.categoryName}
-                            </span>
-                        ) : null}
-                    </div>
+                <header>
+                    <p className="text-sm text-muted-foreground">
+                        {product.sku}
+                        {product.categoryName
+                            ? ` · ${product.categoryName}`
+                            : ''}
+                    </p>
+                    <h1 className="mt-1 text-2xl font-semibold tracking-tight">
+                        {product.name}
+                    </h1>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                        บันทึกรับสินค้าเข้าหรือเบิกสินค้าออก
+                    </p>
+                </header>
 
-                    <Form
-                        {...movements([team.slug, product.id])}
-                        className="space-y-5"
-                    >
-                        {({ errors, processing }) => (
-                            <>
-                                <div className="grid gap-2">
-                                    <Label htmlFor="type">ประเภทรายการ</Label>
-                                    <select
-                                        id="type"
-                                        name="type"
-                                        defaultValue="receipt"
-                                        className="h-9 rounded-md border border-input bg-background px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                <Form
+                    {...saveMovement.form([team.slug, product.id])}
+                    className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
+                >
+                    {({ errors, processing }) => (
+                        <>
+                            <div className="rounded-xl bg-slate-50 p-4">
+                                <p className="text-sm text-muted-foreground">
+                                    จำนวนที่มีอยู่ก่อนทำรายการ
+                                </p>
+                                <p className="mt-1 text-3xl font-semibold tabular-nums">
+                                    {formatQuantity(product.stockQuantity)}
+                                    <span className="ml-2 text-base font-normal text-muted-foreground">
+                                        {product.unit}
+                                    </span>
+                                </p>
+                            </div>
+
+                            <input
+                                type="hidden"
+                                name="type"
+                                value={movementType}
+                            />
+
+                            <fieldset>
+                                <legend className="mb-2 text-sm font-medium">
+                                    เลือกรายการ
+                                </legend>
+                                <div className="grid grid-cols-2 gap-3">
+                                    <button
+                                        type="button"
+                                        aria-pressed={
+                                            movementType === 'receipt'
+                                        }
+                                        onClick={() =>
+                                            setMovementType('receipt')
+                                        }
+                                        className={
+                                            movementType === 'receipt'
+                                                ? 'flex items-center gap-3 rounded-xl border border-cyan-600 bg-cyan-50 p-3 text-left text-cyan-900'
+                                                : 'flex items-center gap-3 rounded-xl border border-slate-200 p-3 text-left text-slate-600 transition hover:bg-slate-50'
+                                        }
                                     >
-                                        <option value="receipt">
-                                            รับสินค้าเข้า
-                                        </option>
-                                        <option value="issue">
-                                            เบิกสินค้าออก
-                                        </option>
-                                    </select>
-                                    <InputError message={errors.type} />
-                                </div>
-
-                                <div className="grid gap-2">
-                                    <Label htmlFor="quantity">
-                                        จำนวน ({product.unit})
-                                    </Label>
-                                    <Input
-                                        id="quantity"
-                                        name="quantity"
-                                        type="number"
-                                        min="0.001"
-                                        max="999999999.999"
-                                        step="0.001"
-                                        required
-                                    />
-                                    <InputError message={errors.quantity} />
-                                </div>
-
-                                <div className="grid gap-2">
-                                    <Label htmlFor="note">หมายเหตุ</Label>
-                                    <Input
-                                        id="note"
-                                        name="note"
-                                        maxLength={500}
-                                        placeholder="เช่น รับสินค้าจากผู้จำหน่าย"
-                                    />
-                                    <InputError message={errors.note} />
-                                </div>
-
-                                <div className="flex items-center gap-3">
-                                    <Button
-                                        type="submit"
-                                        disabled={processing}
+                                        <ArrowDownToLine className="size-5 shrink-0" />
+                                        <span>
+                                            <span className="block text-sm font-medium">
+                                                รับเข้า
+                                            </span>
+                                            <span className="mt-0.5 block text-xs text-muted-foreground">
+                                                เพิ่มจำนวน
+                                            </span>
+                                        </span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        aria-pressed={movementType === 'issue'}
+                                        onClick={() => setMovementType('issue')}
+                                        className={
+                                            movementType === 'issue'
+                                                ? 'flex items-center gap-3 rounded-xl border border-cyan-600 bg-cyan-50 p-3 text-left text-cyan-900'
+                                                : 'flex items-center gap-3 rounded-xl border border-slate-200 p-3 text-left text-slate-600 transition hover:bg-slate-50'
+                                        }
                                     >
-                                        {processing
-                                            ? 'กำลังบันทึก…'
-                                            : 'บันทึกรายการ'}
-                                    </Button>
-                                    <Button variant="outline" asChild>
-                                        <Link href={index(team.slug)}>
-                                            ยกเลิก
-                                        </Link>
-                                    </Button>
+                                        <ArrowUpFromLine className="size-5 shrink-0" />
+                                        <span>
+                                            <span className="block text-sm font-medium">
+                                                เบิกออก
+                                            </span>
+                                            <span className="mt-0.5 block text-xs text-muted-foreground">
+                                                ลดจำนวน
+                                            </span>
+                                        </span>
+                                    </button>
                                 </div>
-                            </>
-                        )}
-                    </Form>
-                </section>
+                                <InputError message={errors.type} />
+                            </fieldset>
 
-                <section className="space-y-4">
+                            <div className="grid gap-2">
+                                <Label htmlFor="quantity">
+                                    {movementType === 'receipt'
+                                        ? 'จำนวนที่รับเข้า'
+                                        : 'จำนวนที่เบิกออก'}
+                                    <span className="ml-1 font-normal text-muted-foreground">
+                                        (หน่วย: {product.unit})
+                                    </span>
+                                </Label>
+                                <Input
+                                    id="quantity"
+                                    name="quantity"
+                                    type="number"
+                                    inputMode="numeric"
+                                    min="1"
+                                    max="999999999"
+                                    step="1"
+                                    value={quantity}
+                                    onChange={(event) =>
+                                        setQuantity(event.target.value)
+                                    }
+                                    placeholder="เช่น 5"
+                                    className="h-12 text-lg tabular-nums"
+                                    required
+                                />
+                                <InputError message={errors.quantity} />
+                                {hasInvalidQuantity ? (
+                                    <p className="text-sm text-rose-700">
+                                        กรอกจำนวนเต็มตั้งแต่ 1 ถึง 999,999,999
+                                        โดยไม่ใส่จุดทศนิยม
+                                    </p>
+                                ) : (
+                                    <p className="text-xs text-muted-foreground">
+                                        กรอกจำนวนของรายการนี้ ไม่ใช่ยอดคงเหลือทั้งหมด
+                                    </p>
+                                )}
+                            </div>
+
+                            <div className="grid gap-3 rounded-xl border border-slate-200 p-4 sm:grid-cols-2">
+                                <div>
+                                    <p className="text-xs text-muted-foreground">
+                                        ก่อนทำรายการ
+                                    </p>
+                                    <p className="mt-1 font-semibold tabular-nums">
+                                        {formatQuantity(product.stockQuantity)}{' '}
+                                        {product.unit}
+                                    </p>
+                                </div>
+                                <div>
+                                    <p className="text-xs text-muted-foreground">
+                                        หลังทำรายการ
+                                    </p>
+                                    {exceedsAvailableStock ? (
+                                        <p className="mt-1 text-sm text-rose-700">
+                                            เบิกได้ไม่เกิน{' '}
+                                            {formatQuantity(
+                                                product.stockQuantity,
+                                            )}{' '}
+                                            {product.unit}
+                                        </p>
+                                    ) : hasValidQuantity ? (
+                                        <p className="mt-1 font-semibold text-cyan-800 tabular-nums">
+                                            {formatQuantity(
+                                                projectedQuantity.toString(),
+                                            )}{' '}
+                                            {product.unit}
+                                        </p>
+                                    ) : (
+                                        <p className="mt-1 text-sm text-muted-foreground">
+                                            กรอกจำนวนเพื่อคำนวณ
+                                        </p>
+                                    )}
+                                </div>
+                            </div>
+
+                            <div className="grid gap-2">
+                                <Label htmlFor="note">หมายเหตุ (ถ้ามี)</Label>
+                                <Input
+                                    id="note"
+                                    name="note"
+                                    maxLength={500}
+                                    placeholder="เช่น รับจากผู้จำหน่าย"
+                                />
+                                <InputError message={errors.note} />
+                            </div>
+
+                            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                                <Button variant="outline" asChild>
+                                    <Link href={index(team.slug)}>ยกเลิก</Link>
+                                </Button>
+                                <Button
+                                    type="submit"
+                                    disabled={
+                                        processing ||
+                                        !hasValidQuantity ||
+                                        exceedsAvailableStock
+                                    }
+                                >
+                                    {processing
+                                        ? 'กำลังบันทึก…'
+                                        : movementType === 'receipt'
+                                          ? 'บันทึกรับเข้า'
+                                          : 'บันทึกเบิกออก'}
+                                </Button>
+                            </div>
+                        </>
+                    )}
+                </Form>
+
+                <section className="space-y-3">
                     <div>
-                        <h2 className="text-lg font-semibold">
-                            ประวัติการเคลื่อนไหว
-                        </h2>
+                        <h2 className="font-semibold">รายการล่าสุด</h2>
                         <p className="text-sm text-muted-foreground">
-                            แสดงรายการล่าสุดไม่เกิน 20 รายการ
+                            ประวัติรับเข้าและเบิกออกของสินค้านี้
                         </p>
                     </div>
 
                     {recentMovements.length > 0 ? (
-                        <div className="overflow-x-auto rounded-lg border bg-white">
-                            <table className="w-full text-left text-sm">
-                                <thead className="bg-muted/50 text-muted-foreground">
-                                    <tr>
-                                        <th className="px-4 py-3 font-medium">
-                                            ประเภท
-                                        </th>
-                                        <th className="px-4 py-3 text-right font-medium">
-                                            จำนวน
-                                        </th>
-                                        <th className="px-4 py-3 font-medium">
-                                            หมายเหตุ
-                                        </th>
-                                        <th className="px-4 py-3 font-medium">
-                                            ผู้บันทึก
-                                        </th>
-                                        <th className="px-4 py-3 font-medium">
-                                            วันที่
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y">
-                                    {recentMovements.map((movement) => (
-                                        <tr key={movement.id}>
-                                            <td className="px-4 py-3">
-                                                <span
-                                                    className={
-                                                        movement.type ===
-                                                        'receipt'
-                                                            ? 'inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700'
-                                                            : 'inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-700'
-                                                    }
-                                                >
-                                                    {movement.type ===
-                                                    'receipt' ? (
-                                                        <ArrowDownToLine className="size-3.5" />
-                                                    ) : (
-                                                        <ArrowUpFromLine className="size-3.5" />
-                                                    )}
-                                                    {movement.type ===
-                                                    'receipt'
-                                                        ? 'รับเข้า'
-                                                        : 'เบิกออก'}
-                                                </span>
-                                            </td>
-                                            <td className="px-4 py-3 text-right font-medium tabular-nums">
-                                                {formatQuantity(
-                                                    movement.quantity,
-                                                )}{' '}
-                                                {product.unit}
-                                            </td>
-                                            <td className="px-4 py-3 text-muted-foreground">
-                                                {movement.note || '-'}
-                                            </td>
-                                            <td className="px-4 py-3">
-                                                {movement.userName}
-                                            </td>
-                                            <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">
-                                                {formatDate(
-                                                    movement.createdAt,
-                                                )}
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
+                        <div className="divide-y rounded-2xl border border-slate-200 bg-white px-4">
+                            {recentMovements.map((movement) => {
+                                const isReceipt = movement.type === 'receipt';
+
+                                return (
+                                    <div
+                                        key={movement.id}
+                                        className="flex items-center gap-3 py-3"
+                                    >
+                                        <span
+                                            className={
+                                                isReceipt
+                                                    ? 'flex size-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600'
+                                                    : 'flex size-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600'
+                                            }
+                                        >
+                                            {isReceipt ? (
+                                                <ArrowDownToLine className="size-4" />
+                                            ) : (
+                                                <ArrowUpFromLine className="size-4" />
+                                            )}
+                                        </span>
+                                        <div className="min-w-0 flex-1">
+                                            <p className="text-sm font-medium">
+                                                {isReceipt ? 'รับเข้า' : 'เบิกออก'}
+                                                {movement.note
+                                                    ? ` · ${movement.note}`
+                                                    : ''}
+                                            </p>
+                                            <p className="mt-0.5 text-xs text-muted-foreground">
+                                                {formatDate(movement.createdAt)}{' '}
+                                                · {movement.userName}
+                                            </p>
+                                        </div>
+                                        <p className="shrink-0 text-sm font-semibold tabular-nums">
+                                            {isReceipt ? '+' : '-'}
+                                            {formatQuantity(
+                                                movement.quantity,
+                                            )}{' '}
+                                            {product.unit}
+                                        </p>
+                                    </div>
+                                );
+                            })}
                         </div>
                     ) : (
-                        <div className="rounded-lg border border-dashed bg-white px-6 py-10 text-center text-sm text-muted-foreground">
-                            ยังไม่มีประวัติการเคลื่อนไหว
-                        </div>
+                        <p className="rounded-2xl border border-slate-200 bg-white px-4 py-6 text-center text-sm text-muted-foreground">
+                            ยังไม่มีรายการ
+                        </p>
                     )}
                 </section>
-            </div>
+            </main>
         </>
     );
 }
@@ -252,7 +362,7 @@ InventoryAdjust.layout = (props: {
             href: index(props.team.slug),
         },
         {
-            title: `ปรับสต็อก ${props.product.name}`,
+            title: props.product.name,
             href: edit([props.team.slug, props.product.id]),
         },
     ],

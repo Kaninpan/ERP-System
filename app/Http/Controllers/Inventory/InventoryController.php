@@ -57,7 +57,7 @@ class InventoryController extends Controller
                     'quantity' => $movement->quantity,
                     'note' => $movement->note,
                     'createdAt' => $movement->created_at?->toIso8601String(),
-                    'userName' => $movement->user?->name ?? 'ระบบ',
+                    'userName' => $movement->user->name ?? 'ระบบ',
                 ])
                 ->all(),
         ]);
