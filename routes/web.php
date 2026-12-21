@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Inventory\InventoryController;
+use App\Http\Controllers\Inventory\StockMovementController;
 use App\Http\Controllers\Products\CategoryController;
 use App\Http\Controllers\Products\ProductController;
 use App\Http\Controllers\ReportsController;
@@ -20,6 +21,7 @@ Route::prefix('{current_team}')
         Route::get('products', [ProductController::class, 'index'])->name('products.index');
         Route::get('categories', [CategoryController::class, 'index'])->name('categories.index');
         Route::get('inventory', [InventoryController::class, 'index'])->name('inventory.index');
+        Route::get('inventory/movements', [StockMovementController::class, 'index'])->name('inventory.movements.index');
 
         Route::middleware(EnsureTeamMembership::class.':admin')->group(function () {
             Route::get('inventory/{product}/adjust', [InventoryController::class, 'edit'])->name('inventory.edit');

@@ -221,8 +221,8 @@ edit.form = editForm
 
 const inventory = {
     index: Object.assign(index, index),
-    edit: Object.assign(edit, edit),
     movements: Object.assign(movements, movements),
+    edit: Object.assign(edit, edit),
 }
 
 export default inventory

@@ -1,6 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
     ChartNoAxesCombined,
+    History,
     LayoutGrid,
     Package,
     Tags,
@@ -14,6 +15,7 @@ import { TeamSwitcher } from '@/components/team-switcher';
 import { index as productsIndex } from '@/routes/products';
 import { index as categoriesIndex } from '@/routes/categories';
 import { index as inventoryIndex } from '@/routes/inventory';
+import { index as inventoryMovementsIndex } from '@/routes/inventory/movements';
 import { index as teamsIndex } from '@/routes/teams';
 import { index as reportsIndex } from '@/routes/reports';
 import {
@@ -56,6 +58,13 @@ export function AppSidebar() {
                       title: 'คลังสินค้า',
                       href: inventoryIndex(page.props.currentTeam.slug),
                       icon: Warehouse,
+                  },
+                  {
+                      title: 'ประวัติคลังสินค้า',
+                      href: inventoryMovementsIndex(
+                          page.props.currentTeam.slug,
+                      ),
+                      icon: History,
                   },
               ]
             : []),
