@@ -49,6 +49,25 @@ test('users can authenticate using the login screen', function () {
     $response->assertRedirect(route('dashboard'));
 });
 
+test('users can stay authenticated when they choose to be remembered', function () {
+    $user = User::factory()->create();
+
+    $response = $this->post(route('login.store'), [
+        'email' => $user->email,
+        'password' => 'password',
+        'remember' => '1',
+    ]);
+
+    $this->assertAuthenticatedAs($user);
+    expect($user->fresh()->getRememberToken())->not->toBeNull();
+
+    $rememberCookie = collect($response->headers->getCookies())
+        ->first(fn ($cookie) => $cookie->getName() === app('auth')->guard()->getRecallerName());
+
+    expect($rememberCookie)->not->toBeNull()
+        ->and($rememberCookie->getExpiresTime())->toBeGreaterThan(now()->timestamp);
+});
+
 test('users without a team are redirected to the team list after login', function () {
     $user = User::factory()->create();
     $personalTeam = $user->personalTeam();

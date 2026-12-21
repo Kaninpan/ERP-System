@@ -89,9 +89,12 @@ export default function Login({
                                 <Checkbox
                                     id="remember"
                                     name="remember"
+                                    value="1"
                                     tabIndex={3}
                                 />
-                                <Label htmlFor="remember">จดจำการเข้าสู่ระบบ</Label>
+                                <Label htmlFor="remember">
+                                    จดจำการเข้าสู่ระบบ
+                                </Label>
                             </div>
 
                             <Button
