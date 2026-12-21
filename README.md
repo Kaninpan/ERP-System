@@ -47,7 +47,7 @@
 
 ## เครื่องมือ
 
-โปรเจกต์ต้องใช้ Git, PHP 8.3 ขึ้นไป (พร้อมส่วนเชื่อมต่อ PostgreSQL), Composer, Node.js 22 ขึ้นไป และ PostgreSQL
+โปรเจกต์ต้องใช้ Git, PHP 8.3 ขึ้นไป (Database: PostgreSQL), Composer, Node.js 22 ขึ้นไป และ PostgreSQL
 
 ### macOS
 
