@@ -13,7 +13,7 @@ export default function AppSidebarLayout({
             <AppSidebar />
             <AppContent
                 variant="sidebar"
-                className="min-w-0 overflow-x-clip bg-slate-50"
+                className="h-svh min-h-0 min-w-0 overflow-x-clip overflow-y-auto bg-slate-50"
             >
                 <AppSidebarHeader breadcrumbs={breadcrumbs} />
                 {children}

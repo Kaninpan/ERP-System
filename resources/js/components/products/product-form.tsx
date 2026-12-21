@@ -8,6 +8,8 @@ import { index as productsIndex, store, update } from '@/routes/products';
 
 export type Product = {
     id: number;
+    categoryId: number | null;
+    categoryName: string | null;
     sku: string;
     name: string;
     description: string | null;
@@ -15,6 +17,11 @@ export type Product = {
     costPrice: string;
     salePrice: string;
     isActive: boolean;
+};
+
+export type ProductCategory = {
+    id: number;
+    name: string;
 };
 
 export type ProductTeam = {
@@ -25,9 +32,11 @@ export type ProductTeam = {
 export default function ProductForm({
     team,
     product,
+    categories,
 }: {
     team: ProductTeam;
     product?: Product;
+    categories: ProductCategory[];
 }) {
     const form = product
         ? update.form([team.slug, product.id])
@@ -65,6 +74,34 @@ export default function ProductForm({
                                 required
                             />
                             <InputError message={errors.name} />
+                        </div>
+
+                        <div className="grid gap-2">
+                            <Label htmlFor="category_id">หมวดหมู่สินค้า</Label>
+                            <select
+                                id="category_id"
+                                name="category_id"
+                                defaultValue={
+                                    product?.categoryId?.toString() ?? ''
+                                }
+                                className="h-9 rounded-md border border-input bg-background px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                            >
+                                <option value="">ไม่ระบุหมวดหมู่</option>
+                                {categories.map((category) => (
+                                    <option
+                                        key={category.id}
+                                        value={category.id}
+                                    >
+                                        {category.name}
+                                    </option>
+                                ))}
+                            </select>
+                            <InputError message={errors.category_id} />
+                            {categories.length === 0 ? (
+                                <p className="text-xs text-muted-foreground">
+                                    เพิ่มหมวดหมู่ได้ที่เมนูหมวดหมู่สินค้า
+                                </p>
+                            ) : null}
                         </div>
 
                         <div className="grid gap-2">

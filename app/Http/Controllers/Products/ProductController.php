@@ -25,6 +25,7 @@ class ProductController extends Controller
             'team' => $this->teamData($team),
             'canManageProducts' => $request->user()->teamRole($team)?->isAtLeast(TeamRole::Admin) ?? false,
             'products' => $team->products()
+                ->with('category')
                 ->orderBy('name')
                 ->paginate(15)
                 ->through(fn (Product $product) => $this->productData($product)),
@@ -36,8 +37,11 @@ class ProductController extends Controller
      */
     public function create(Request $request): Response
     {
+        $team = $this->currentTeam($request);
+
         return Inertia::render('products/create', [
-            'team' => $this->teamData($this->currentTeam($request)),
+            'team' => $this->teamData($team),
+            'categories' => $this->categoryOptions($team),
         ]);
     }
 
@@ -65,6 +69,7 @@ class ProductController extends Controller
         return Inertia::render('products/edit', [
             'team' => $this->teamData($team),
             'product' => $this->productData($product),
+            'categories' => $this->categoryOptions($team),
         ]);
     }
 
@@ -105,12 +110,14 @@ class ProductController extends Controller
     /**
      * Get the product data exposed to the page.
      *
-     * @return array{id: int, sku: string, name: string, description: string|null, unit: string, costPrice: string, salePrice: string, isActive: bool}
+     * @return array{id: int, categoryId: int|null, categoryName: string|null, sku: string, name: string, description: string|null, unit: string, costPrice: string, salePrice: string, isActive: bool}
      */
     private function productData(Product $product): array
     {
         return [
             'id' => $product->id,
+            'categoryId' => $product->category_id,
+            'categoryName' => $product->category?->name,
             'sku' => $product->sku,
             'name' => $product->name,
             'description' => $product->description,
@@ -119,5 +126,22 @@ class ProductController extends Controller
             'salePrice' => $product->sale_price,
             'isActive' => $product->is_active,
         ];
+    }
+
+    /**
+     * Get the categories available to products in the team.
+     *
+     * @return array<int, array{id: int, name: string}>
+     */
+    private function categoryOptions(Team $team): array
+    {
+        return $team->categories()
+            ->orderBy('name')
+            ->get(['id', 'name'])
+            ->map(fn ($category) => [
+                'id' => $category->id,
+                'name' => $category->name,
+            ])
+            ->all();
     }
 }

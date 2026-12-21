@@ -111,7 +111,7 @@ index.form = indexForm
 
 /**
 * @see \App\Http\Controllers\Products\ProductController::create
-* @see app/Http/Controllers/Products/ProductController.php:37
+* @see app/Http/Controllers/Products/ProductController.php:38
 * @param current_team - Default: '$currentTeam'
 * @route '/{current_team?}/products/create'
 */
@@ -127,7 +127,7 @@ create.definition = {
 
 /**
 * @see \App\Http\Controllers\Products\ProductController::create
-* @see app/Http/Controllers/Products/ProductController.php:37
+* @see app/Http/Controllers/Products/ProductController.php:38
 * @param current_team - Default: '$currentTeam'
 * @route '/{current_team?}/products/create'
 */
@@ -159,7 +159,7 @@ create.url = (args?: { current_team?: string | number } | [current_team: string 
 
 /**
 * @see \App\Http\Controllers\Products\ProductController::create
-* @see app/Http/Controllers/Products/ProductController.php:37
+* @see app/Http/Controllers/Products/ProductController.php:38
 * @param current_team - Default: '$currentTeam'
 * @route '/{current_team?}/products/create'
 */
@@ -170,7 +170,7 @@ create.get = (args?: { current_team?: string | number } | [current_team: string 
 
 /**
 * @see \App\Http\Controllers\Products\ProductController::create
-* @see app/Http/Controllers/Products/ProductController.php:37
+* @see app/Http/Controllers/Products/ProductController.php:38
 * @param current_team - Default: '$currentTeam'
 * @route '/{current_team?}/products/create'
 */
@@ -181,7 +181,7 @@ create.head = (args?: { current_team?: string | number } | [current_team: string
 
 /**
 * @see \App\Http\Controllers\Products\ProductController::create
-* @see app/Http/Controllers/Products/ProductController.php:37
+* @see app/Http/Controllers/Products/ProductController.php:38
 * @param current_team - Default: '$currentTeam'
 * @route '/{current_team?}/products/create'
 */
@@ -192,7 +192,7 @@ const createForm = (args?: { current_team?: string | number } | [current_team: s
 
 /**
 * @see \App\Http\Controllers\Products\ProductController::create
-* @see app/Http/Controllers/Products/ProductController.php:37
+* @see app/Http/Controllers/Products/ProductController.php:38
 * @param current_team - Default: '$currentTeam'
 * @route '/{current_team?}/products/create'
 */
@@ -203,7 +203,7 @@ createForm.get = (args?: { current_team?: string | number } | [current_team: str
 
 /**
 * @see \App\Http\Controllers\Products\ProductController::create
-* @see app/Http/Controllers/Products/ProductController.php:37
+* @see app/Http/Controllers/Products/ProductController.php:38
 * @param current_team - Default: '$currentTeam'
 * @route '/{current_team?}/products/create'
 */
@@ -221,7 +221,7 @@ create.form = createForm
 
 /**
 * @see \App\Http\Controllers\Products\ProductController::edit
-* @see app/Http/Controllers/Products/ProductController.php:60
+* @see app/Http/Controllers/Products/ProductController.php:64
 * @param current_team - Default: '$currentTeam'
 * @route '/{current_team?}/products/{product}/edit'
 */
@@ -237,7 +237,7 @@ edit.definition = {
 
 /**
 * @see \App\Http\Controllers\Products\ProductController::edit
-* @see app/Http/Controllers/Products/ProductController.php:60
+* @see app/Http/Controllers/Products/ProductController.php:64
 * @param current_team - Default: '$currentTeam'
 * @route '/{current_team?}/products/{product}/edit'
 */
@@ -268,7 +268,7 @@ edit.url = (args: { current_team?: string | number, product: string | number } |
 
 /**
 * @see \App\Http\Controllers\Products\ProductController::edit
-* @see app/Http/Controllers/Products/ProductController.php:60
+* @see app/Http/Controllers/Products/ProductController.php:64
 * @param current_team - Default: '$currentTeam'
 * @route '/{current_team?}/products/{product}/edit'
 */
@@ -279,7 +279,7 @@ edit.get = (args: { current_team?: string | number, product: string | number } |
 
 /**
 * @see \App\Http\Controllers\Products\ProductController::edit
-* @see app/Http/Controllers/Products/ProductController.php:60
+* @see app/Http/Controllers/Products/ProductController.php:64
 * @param current_team - Default: '$currentTeam'
 * @route '/{current_team?}/products/{product}/edit'
 */
@@ -290,7 +290,7 @@ edit.head = (args: { current_team?: string | number, product: string | number } 
 
 /**
 * @see \App\Http\Controllers\Products\ProductController::edit
-* @see app/Http/Controllers/Products/ProductController.php:60
+* @see app/Http/Controllers/Products/ProductController.php:64
 * @param current_team - Default: '$currentTeam'
 * @route '/{current_team?}/products/{product}/edit'
 */
@@ -301,7 +301,7 @@ const editForm = (args: { current_team?: string | number, product: string | numb
 
 /**
 * @see \App\Http\Controllers\Products\ProductController::edit
-* @see app/Http/Controllers/Products/ProductController.php:60
+* @see app/Http/Controllers/Products/ProductController.php:64
 * @param current_team - Default: '$currentTeam'
 * @route '/{current_team?}/products/{product}/edit'
 */
@@ -312,7 +312,7 @@ editForm.get = (args: { current_team?: string | number, product: string | number
 
 /**
 * @see \App\Http\Controllers\Products\ProductController::edit
-* @see app/Http/Controllers/Products/ProductController.php:60
+* @see app/Http/Controllers/Products/ProductController.php:64
 * @param current_team - Default: '$currentTeam'
 * @route '/{current_team?}/products/{product}/edit'
 */
@@ -330,7 +330,7 @@ edit.form = editForm
 
 /**
 * @see \App\Http\Controllers\Products\ProductController::store
-* @see app/Http/Controllers/Products/ProductController.php:47
+* @see app/Http/Controllers/Products/ProductController.php:51
 * @param current_team - Default: '$currentTeam'
 * @route '/{current_team?}/products'
 */
@@ -346,7 +346,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\Products\ProductController::store
-* @see app/Http/Controllers/Products/ProductController.php:47
+* @see app/Http/Controllers/Products/ProductController.php:51
 * @param current_team - Default: '$currentTeam'
 * @route '/{current_team?}/products'
 */
@@ -378,7 +378,7 @@ store.url = (args?: { current_team?: string | number } | [current_team: string |
 
 /**
 * @see \App\Http\Controllers\Products\ProductController::store
-* @see app/Http/Controllers/Products/ProductController.php:47
+* @see app/Http/Controllers/Products/ProductController.php:51
 * @param current_team - Default: '$currentTeam'
 * @route '/{current_team?}/products'
 */
@@ -389,7 +389,7 @@ store.post = (args?: { current_team?: string | number } | [current_team: string 
 
 /**
 * @see \App\Http\Controllers\Products\ProductController::store
-* @see app/Http/Controllers/Products/ProductController.php:47
+* @see app/Http/Controllers/Products/ProductController.php:51
 * @param current_team - Default: '$currentTeam'
 * @route '/{current_team?}/products'
 */
@@ -400,7 +400,7 @@ const storeForm = (args?: { current_team?: string | number } | [current_team: st
 
 /**
 * @see \App\Http\Controllers\Products\ProductController::store
-* @see app/Http/Controllers/Products/ProductController.php:47
+* @see app/Http/Controllers/Products/ProductController.php:51
 * @param current_team - Default: '$currentTeam'
 * @route '/{current_team?}/products'
 */
@@ -413,7 +413,7 @@ store.form = storeForm
 
 /**
 * @see \App\Http\Controllers\Products\ProductController::update
-* @see app/Http/Controllers/Products/ProductController.php:74
+* @see app/Http/Controllers/Products/ProductController.php:79
 * @param current_team - Default: '$currentTeam'
 * @route '/{current_team?}/products/{product}'
 */
@@ -429,7 +429,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\Products\ProductController::update
-* @see app/Http/Controllers/Products/ProductController.php:74
+* @see app/Http/Controllers/Products/ProductController.php:79
 * @param current_team - Default: '$currentTeam'
 * @route '/{current_team?}/products/{product}'
 */
@@ -460,7 +460,7 @@ update.url = (args: { current_team?: string | number, product: string | number }
 
 /**
 * @see \App\Http\Controllers\Products\ProductController::update
-* @see app/Http/Controllers/Products/ProductController.php:74
+* @see app/Http/Controllers/Products/ProductController.php:79
 * @param current_team - Default: '$currentTeam'
 * @route '/{current_team?}/products/{product}'
 */
@@ -471,7 +471,7 @@ update.put = (args: { current_team?: string | number, product: string | number }
 
 /**
 * @see \App\Http\Controllers\Products\ProductController::update
-* @see app/Http/Controllers/Products/ProductController.php:74
+* @see app/Http/Controllers/Products/ProductController.php:79
 * @param current_team - Default: '$currentTeam'
 * @route '/{current_team?}/products/{product}'
 */
@@ -487,7 +487,7 @@ const updateForm = (args: { current_team?: string | number, product: string | nu
 
 /**
 * @see \App\Http\Controllers\Products\ProductController::update
-* @see app/Http/Controllers/Products/ProductController.php:74
+* @see app/Http/Controllers/Products/ProductController.php:79
 * @param current_team - Default: '$currentTeam'
 * @route '/{current_team?}/products/{product}'
 */

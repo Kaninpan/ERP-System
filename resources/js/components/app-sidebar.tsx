@@ -1,10 +1,12 @@
 import { Link, usePage } from '@inertiajs/react';
-import { LayoutGrid, Package, UsersRound } from 'lucide-react';
+import { LayoutGrid, Package, Tags, UsersRound, Warehouse } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import { TeamSwitcher } from '@/components/team-switcher';
 import { index as productsIndex } from '@/routes/products';
+import { index as categoriesIndex } from '@/routes/categories';
+import { index as inventoryIndex } from '@/routes/inventory';
 import { index as teamsIndex } from '@/routes/teams';
 import {
     Sidebar,
@@ -36,6 +38,16 @@ export function AppSidebar() {
                       title: 'สินค้า',
                       href: productsIndex(page.props.currentTeam.slug),
                       icon: Package,
+                  },
+                  {
+                      title: 'หมวดหมู่สินค้า',
+                      href: categoriesIndex(page.props.currentTeam.slug),
+                      icon: Tags,
+                  },
+                  {
+                      title: 'คลังสินค้า',
+                      href: inventoryIndex(page.props.currentTeam.slug),
+                      icon: Warehouse,
                   },
               ]
             : []),

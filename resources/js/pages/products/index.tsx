@@ -62,6 +62,9 @@ export default function ProductsIndex({
                                     <th className="px-4 py-3 font-medium">
                                         หน่วย
                                     </th>
+                                    <th className="px-4 py-3 font-medium">
+                                        หมวดหมู่
+                                    </th>
                                     <th className="px-4 py-3 text-right font-medium">
                                         ราคาทุน
                                     </th>
@@ -98,6 +101,13 @@ export default function ProductsIndex({
                                         </td>
                                         <td className="px-4 py-3">
                                             {product.unit}
+                                        </td>
+                                        <td className="px-4 py-3">
+                                            {product.categoryName ?? (
+                                                <span className="text-muted-foreground">
+                                                    -
+                                                </span>
+                                            )}
                                         </td>
                                         <td className="px-4 py-3 text-right whitespace-nowrap tabular-nums">
                                             {formatPrice(product.costPrice)}

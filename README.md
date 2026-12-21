@@ -27,152 +27,222 @@
 - จัดการสินค้าในทีม
 - ตั้งรหัสผ่านใหม่เมื่อจำรหัสผ่านไม่ได้
 
-## สิ่งที่ต้องติดตั้งก่อน
+## เครื่องมือ
 
-คำสั่งด้านล่างเป็นตัวอย่างสำหรับ macOS ที่ใช้ Homebrew:
+โปรเจกต์ต้องใช้ Git, PHP 8.3 ขึ้นไป (พร้อมส่วนเชื่อมต่อ PostgreSQL), Composer, Node.js 22 ขึ้นไป และ PostgreSQL
 
-```bash
-brew install git php composer node postgresql
-brew services start postgresql
-```
+### macOS
 
-ต้องใช้ PHP 8.3 ขึ้นไป, Composer, Node.js 22 ขึ้นไป และ PostgreSQL หากติดตั้ง PostgreSQL แบบระบุเวอร์ชัน ให้ใช้ชื่อ service ตามที่ติดตั้ง เช่น `postgresql@16`
+1. ติดตั้ง [Homebrew](https://brew.sh/) หากยังไม่มี โดยเปิด Terminal แล้วรัน:
 
-## ติดตั้งจากการ clone
+   ```bash
+   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+   ```
+
+2. ติดตั้งเครื่องมือและเริ่ม PostgreSQL:
+
+   ```bash
+   brew install git php composer node postgresql
+   brew services start postgresql
+   ```
+
+3. ตรวจสอบว่าเครื่องมือพร้อมใช้งาน:
+
+   ```bash
+   git --version
+   php -v
+   composer --version
+   node -v
+   psql --version
+   php -m | grep -Ei 'pdo_pgsql|pgsql'
+   ```
+
+   เวอร์ชัน PHP ต้องเป็น 8.3 ขึ้นไป, Node.js 22 ขึ้นไป และคำสั่งตรวจ PHP ต้องแสดง `pdo_pgsql` หากเพิ่งติดตั้ง Homebrew ให้ทำตามคำแนะนำเพิ่ม Homebrew ลง `PATH` ที่ตัวติดตั้งแสดงก่อน
+
+### Windows
+
+วิธีนี้ใช้ WSL2 กับ Ubuntu เพื่อให้คำสั่ง PHP, PostgreSQL และ Node.js ทำงานในสภาพแวดล้อมเดียวกัน
+
+1. เปิด PowerShell แบบ **Run as administrator** แล้วติดตั้ง Ubuntu:
+
+   ```powershell
+   wsl --install -d Ubuntu-24.04
+   ```
+
+   รีสตาร์ตเครื่องเมื่อระบบแจ้ง จากนั้นเปิด Ubuntu จาก Start Menu และตั้งชื่อผู้ใช้กับรหัสผ่าน Linux ของคุณ (ตอนพิมพ์รหัสผ่านจะไม่แสดงตัวอักษร)
+2. เปิด Terminal ของ Ubuntu แล้วติดตั้งเครื่องมือ:
+
+   ```bash
+   sudo apt update
+   sudo apt install -y git curl unzip composer postgresql php-cli php-pgsql php-sqlite3 php-mbstring php-xml php-curl php-zip php-bcmath
+   ```
+
+3. ติดตั้ง Node.js 22 ด้วย nvm:
+
+   ```bash
+   curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
+   source ~/.bashrc
+   nvm install 22
+   nvm use 22
+   ```
+
+4. ตรวจสอบเครื่องมือ:
+
+   ```bash
+   git --version
+   php -v
+   composer --version
+   node -v
+   psql --version
+   php -m | grep -Ei 'pdo_pgsql|pgsql'
+   ```
+
+   ทำขั้นตอนถัดไปทั้งหมดใน Terminal ของ Ubuntu ไม่ใช่ PowerShell แนะนำให้เก็บโฟลเดอร์โปรเจกต์ไว้ใน Linux home directory (เช่น `~/projects`) เพื่อให้ติดตั้งแพ็กเกจและตรวจจับการเปลี่ยนไฟล์ได้รวดเร็ว
+
+## ติดตั้งโปรเจกต์
+
+ทำขั้นตอนต่อไปนี้ใน Terminal ของ macOS หรือ Ubuntu บน WSL ตามระบบที่เตรียมไว้
 
 ### 1. Clone โปรเจกต์
 
 ```bash
+mkdir -p ~/projects
+cd ~/projects
 git clone https://github.com/Kaninpan/ERP-System.git
 cd ERP-System
 ```
 
-### 2. สร้างฐานข้อมูล PostgreSQL
+### 2. เตรียม PostgreSQL
 
-สร้างฐานข้อมูลสำหรับโปรเจกต์:
+**macOS:** Homebrew จะสร้างผู้ใช้ PostgreSQL ตามชื่อผู้ใช้ macOS ของคุณ สร้างฐานข้อมูล:
 
 ```bash
 createdb erp_system
+whoami
 ```
 
-ถ้ามีฐานข้อมูลชื่อนี้อยู่แล้ว ข้ามขั้นตอนนี้ได้
+**Windows/WSL Ubuntu:** เริ่ม PostgreSQL และสร้างผู้ใช้กับฐานข้อมูล:
 
-### 3. ตั้งค่าไฟล์ `.env`
+```bash
+sudo service postgresql start
+sudo -u postgres createuser --createdb "$(whoami)"
+createdb erp_system
+whoami
+```
+
+หากมีฐานข้อมูล `erp_system` หรือผู้ใช้ชื่อเดียวกันอยู่แล้ว ไม่ต้องสร้างซ้ำ
+
+### 3. ตั้งค่าแอป
+
+สร้างไฟล์ตั้งค่าจากตัวอย่าง แล้วเปิดแก้ไข:
 
 ```bash
 cp .env.example .env
 nano .env
 ```
 
-ใน `.env` ตรวจสอบค่าฐานข้อมูลให้ตรงกับเครื่อง:
+ตั้งค่า `DB_USERNAME` เป็นผลลัพธ์จากคำสั่ง `whoami` ในขั้นตอนก่อนหน้า ส่วน Homebrew และ WSL ที่ติดตั้งตามขั้นตอนนี้ให้ปล่อย `DB_PASSWORD` ว่างไว้ได้ ตรวจให้แน่ใจว่าค่าฐานข้อมูลเป็นดังนี้:
 
 ```dotenv
-APP_URL=http://localhost:8000
 DB_CONNECTION=pgsql
 DB_HOST=127.0.0.1
 DB_PORT=5432
 DB_DATABASE=erp_system
-DB_USERNAME=ชื่อผู้ใช้ PostgreSQL ของคุณ
+DB_USERNAME=ชื่อผู้ใช้จากคำสั่ง whoami
 DB_PASSWORD=
 ```
 
-ใช้คำสั่ง `whoami` ดูชื่อผู้ใช้ได้สำหรับ PostgreSQL ที่ติดตั้งผ่าน Homebrew มักใช้ชื่อนี้เป็น `DB_USERNAME` และปล่อย `DB_PASSWORD` ว่างได้ หากตั้งรหัสผ่าน PostgreSQL ไว้ ให้ใส่รหัสผ่านนั้นแทน
+บันทึกไฟล์ใน nano ด้วย `Ctrl+O`, กด `Enter` แล้วออกด้วย `Ctrl+X`
 
-### 4. ติดตั้ง dependencies และเตรียมแอป
+### 4. ติดตั้ง dependencies และเตรียมฐานข้อมูล
 
-รันจากโฟลเดอร์โปรเจกต์:
+รันจากโฟลเดอร์ `ERP-System`:
 
 ```bash
 composer install
 npm ci
 php artisan key:generate
-php artisan config:clear
 php artisan migrate
-php artisan db:seed
 npm run build
 ```
 
-คำสั่ง `db:seed` สร้างบัญชีทดสอบสำหรับ Local ตาม [DatabaseSeeder.php](./database/seeders/DatabaseSeeder.php) เท่านั้น **ห้ามใช้บัญชีทดสอบนี้ใน Production**
+ไม่ต้องใช้ `php artisan db:seed` ให้สร้างบัญชีและทีมลง PostgreSQL จาก Terminal ตามขั้นตอนถัดไป
 
-## เปิดใช้งานในเครื่อง
+โฟลเดอร์ `database/` เก็บ migration สำหรับสร้างโครงสร้างฐานข้อมูล ไม่ใช่ไฟล์ฐานข้อมูล PostgreSQL โดยตรง migrations สร้างเฉพาะ table ที่ระบบใช้ เช่น `users`, `teams`, `team_members`, `team_invitations`, `products` และ table สนับสนุนของ Laravel สำหรับ session, password reset, cache และ queue ตารางสนับสนุนเหล่านี้ยังจำเป็นตามค่าใน `.env.example` จึงไม่ได้ลบ migration ที่เกี่ยวข้องออก
 
-เปิด Terminal 2 หน้าต่าง โดยทั้งสองหน้าต่างต้องอยู่ในโฟลเดอร์ `ERP-System`
+### สร้างบัญชีเริ่มต้นผ่าน Terminal
 
-**Terminal 1 — Laravel**
+ตรวจให้แน่ใจว่า `.env` ตั้ง `DB_CONNECTION=pgsql` และค่า `DB_*` ชี้ไปยังฐานข้อมูล `erp_system` จากนั้นรันคำสั่งนี้ในโฟลเดอร์โปรเจกต์ เพื่อเพิ่มผู้ใช้ ทีม และสิทธิ์เจ้าของทีมลงฐานข้อมูล:
+
+```bash
+php artisan app:setup-dev-account
+```
+
+คำสั่งนี้ใช้ Laravel จัดการ password hash และรันซ้ำได้โดยไม่สร้างผู้ใช้หรือทีมซ้ำ แต่จะตั้งรหัสผ่านบัญชีกลับเป็น `1` ทุกครั้ง คำสั่งจะปฏิเสธการทำงานเมื่อ `APP_ENV=production` ใช้เฉพาะฐานข้อมูล Local และเปลี่ยนรหัสผ่านก่อนนำระบบไปใช้งานจริง
+
+## เปิดระบบ
+
+เปิด Terminal 2 หน้าต่าง โดยทั้งสองหน้าต่างอยู่ในโฟลเดอร์ `ERP-System` (บน Windows ให้ใช้ Terminal ของ Ubuntu)
+
+**Terminal 1 — Laravel:**
 
 ```bash
 php artisan serve
 ```
 
-**Terminal 2 — Vite**
+**Terminal 2 — Vite:**
 
 ```bash
 npm run dev
 ```
 
-เปิดเว็บที่ <http://127.0.0.1:8000>
+เปิด <http://127.0.0.1:8000> ในเบราว์เซอร์
 
-ถ้าพอร์ต 8000 ถูกใช้อยู่ ให้เริ่ม Laravel ด้วย `php artisan serve --port=8001` และเปลี่ยน `APP_URL` ใน `.env` เป็น `http://localhost:8001`
+หากใช้ WSL แล้วเบราว์เซอร์บน Windows เปิด URL ไม่ได้ ให้ตรวจว่า PostgreSQL, Laravel และ Vite ทำงานอยู่ใน Ubuntu และลองเปิด `http://localhost:8000` อีกครั้ง หากพอร์ต 8000 ถูกใช้งาน ให้หยุด Laravel ด้วย `Ctrl+C` แล้วเริ่มใหม่ด้วย `php artisan serve --port=8001`; แก้ `APP_URL` ใน `.env` เป็น `http://localhost:8001` และเปิด `http://127.0.0.1:8001`
 
-## บัญชีสำหรับทดสอบ Local
+## ทดลองใช้งานระบบ
 
-หลังรัน `php artisan db:seed` ใช้บัญชี:
+### เข้าสู่ระบบ
+
+หลังเพิ่มบัญชีตามขั้นตอนข้างต้น เข้าใช้งานได้ด้วยบัญชี Local:
 
 | ช่อง | ค่า |
 | --- | --- |
-| อีเมล | `test@example.com` |
-| รหัสผ่าน | `password` |
+| ชื่อ | `DEV Testing` |
+| ทีม | `DEV Testing` |
+| อีเมล | `a@a.com` |
+| รหัสผ่าน | `1` |
 
-บัญชีนี้เป็นบัญชีทดสอบสำหรับเครื่อง Local เท่านั้น ให้เปลี่ยนรหัสผ่านหรือสร้างบัญชีใหม่ก่อนนำระบบไปใช้งานจริง
+รหัสผ่านนี้เป็นค่าตั้งต้นที่เปิดเผยในเอกสาร ใช้สำหรับ Local เท่านั้นและควรเปลี่ยนทันที ห้ามนำบัญชีนี้ไปใช้บน Production
 
-## ทดสอบ flow คำเชิญและสมัครสมาชิกจนจบ
+### ทดลองเชิญสมาชิกและสมัครสมาชิก
 
-### ผู้เชิญ
+อีเมลในโหมด Local จะไม่ถูกส่งไปยัง inbox จริง แต่เนื้อหาและลิงก์จะถูกเขียนไว้ใน `storage/logs/laravel.log`
 
-1. เข้าระบบด้วยบัญชี Local ด้านบน
-2. เปิดเมนูทีม แล้วเลือกทีมที่ต้องการเชิญสมาชิก
-3. ส่งคำเชิญไปยังอีเมลที่ยังไม่มีบัญชีในระบบ
-4. เปิด Terminal อีกหน้าต่างก่อนส่งคำเชิญ แล้วดูอีเมลใหม่ที่ถูกบันทึกใน log:
+1. เข้าระบบด้วยบัญชี `a@a.com` แล้วเลือกทีม `DEV Testing`
+2. เปิด Terminal อีกหน้าต่างที่โฟลเดอร์โปรเจกต์ แล้วเริ่มติดตาม log:
 
    ```bash
-   mkdir -p storage/logs && touch storage/logs/laravel.log
+   mkdir -p storage/logs
+   touch storage/logs/laravel.log
    tail -n 0 -f storage/logs/laravel.log
    ```
 
-5. คัดลอกลิงก์คำเชิญล่าสุดไปเปิดในหน้าต่าง Private/Incognito หรือ browser profile อื่น เพื่อทดสอบในฐานะสมาชิกใหม่ กด `Ctrl+C` เพื่อหยุดการติดตาม log
+3. ส่งคำเชิญไปยังอีเมลที่ยังไม่เคยสมัคร แล้วคัดลอกลิงก์คำเชิญล่าสุดจาก log ไปเปิดในหน้าต่าง Private/Incognito หรือ browser profile อื่น กด `Ctrl+C` เพื่อหยุดติดตาม log
+4. กรอกชื่อและตั้งรหัสผ่าน ระบบยืนยันอีเมลจากคำเชิญ เพิ่มเข้าทีม และเข้าสู่ระบบให้อัตโนมัติ ตรวจสอบ Dashboard และหน้า “ทีมของฉัน”
+5. ทดลองส่งคำเชิญไปยังอีเมลที่มีบัญชีแล้ว: เปิดลิงก์ เข้าสู่ระบบด้วยบัญชีนั้น แล้วตอบรับคำเชิญจาก Dashboard
 
-### ผู้รับคำเชิญใหม่
+คำเชิญหมดอายุใน 3 วัน และใช้ได้ครั้งเดียว ลิงก์ใน log มี token ลับ อย่าโพสต์หรือส่งต่อให้ผู้อื่น
 
-1. ลิงก์จะเปิดหน้าสมัครสมาชิก โดยอีเมลถูกกำหนดตามคำเชิญ
-2. กรอกชื่อและตั้งรหัสผ่าน แล้วกดสร้างบัญชี
-3. ระบบยืนยันอีเมลจากลิงก์เชิญ เพิ่มสมาชิกเข้าในทีม และเข้าสู่ระบบให้อัตโนมัติ
-4. ตรวจหน้า Dashboard และหน้า “ทีมของฉัน” ว่าสมาชิกอยู่ในทีมที่เชิญ และไม่มีทีมส่วนตัวถูกสร้างเพิ่ม
-5. ทดลองสร้างทีมใหม่ภายหลังได้จากหน้า “ทีมของฉัน”
+### ทดลองทีม สินค้า และกู้รหัสผ่าน
 
-### ผู้รับที่มีบัญชีอยู่แล้ว
+- เจ้าของทีมเชิญสมาชิก จัดการทีม และลบทีมที่ตนเองเป็นเจ้าของได้ ผู้ดูแลและสมาชิกทั่วไปไม่มีสิทธิ์ลบทีม
+- ทดลองสร้างและแก้ไขสินค้าในทีมด้วยเจ้าของหรือผู้ดูแล และตรวจว่าสมาชิกทั่วไปไม่มีสิทธิ์จัดการสินค้า
+- สมาชิกที่ถูกเชิญสามารถออกจากทีมหรือถูกนำออกได้
+- การส่งคำเชิญทำงานทันที ไม่ต้องเปิด `php artisan queue:work`
+- เลือก “ลืมรหัสผ่าน?” ในหน้าเข้าสู่ระบบ กรอก `a@a.com` แล้วใช้ลิงก์รีเซ็ตล่าสุดจาก `storage/logs/laravel.log`
 
-1. ส่งคำเชิญไปยังอีเมลที่ลงทะเบียนไว้แล้ว
-2. ลิงก์ในอีเมลจะพาไปหน้าเข้าสู่ระบบ
-3. เข้าสู่ระบบ แล้วตอบรับคำเชิญจาก Dashboard
-
-### ทดสอบสิทธิ์ทีมและสินค้า
-
-- เจ้าของทีมสามารถเชิญสมาชิก จัดการทีม และลบทีมที่ตนเองเป็นเจ้าของได้
-- ผู้ดูแลและสมาชิกทั่วไปไม่สามารถลบทีมได้
-- สมาชิกที่ถูกเชิญสามารถออกจากทีม หรือถูกนำออกได้ โดยระบบไม่บังคับให้มีทีมส่วนตัว
-- ทดลองสร้างและแก้ไขสินค้าในทีมด้วยเจ้าของ/ผู้ดูแล และตรวจว่าสมาชิกทั่วไปไม่มีสิทธิ์จัดการสินค้า
-
-## ทดสอบลืมรหัสผ่านใน Local
-
-ในค่าเริ่มต้นของ [.env.example](./.env.example) ใช้ `MAIL_MAILER=log` จึงไม่ได้ส่งอีเมลออกไปยัง inbox จริง แต่เขียนเนื้อหาอีเมลลง `storage/logs/laravel.log`
-
-การส่งคำเชิญทำงานทันที ไม่ต้องเปิด `php artisan queue:work`
-
-1. เปิดหน้าเข้าสู่ระบบ แล้วเลือก “ลืมรหัสผ่าน?”
-2. กรอกอีเมลบัญชีทดสอบ
-3. ใช้ลิงก์รีเซ็ตล่าสุดจาก log แล้วตั้งรหัสผ่านใหม่
-
-ลิงก์ใน log มี token ลับ อย่าโพสต์หรือส่งต่อให้ผู้อื่น หากต้องการส่งอีเมลจริงต้องตั้งค่า SMTP ของผู้ให้บริการก่อน และเก็บ credential ไว้ใน `.env` เท่านั้น
+หากต้องการส่งอีเมลไป inbox จริง ต้องตั้งค่า SMTP ของผู้ให้บริการก่อน และเก็บ credential ไว้ใน `.env` เท่านั้น
 
 ## รันทดสอบอัตโนมัติ
 
@@ -182,13 +252,14 @@ npm run types:check
 npm run build
 ```
 
-ชุด Laravel tests ใช้ SQLite แบบ in-memory ตาม `phpunit.xml` จึงไม่ลบหรือเปลี่ยนข้อมูลใน PostgreSQL ที่ใช้พัฒนา
+Laravel tests ใช้ SQLite แบบ in-memory ตาม `phpunit.xml` จึงไม่ลบหรือเปลี่ยนข้อมูล PostgreSQL ที่ใช้พัฒนา
 
 ## แก้ปัญหาเบื้องต้น
 
-- **เชื่อมต่อฐานข้อมูลไม่ได้:** ตรวจว่า PostgreSQL ทำงานอยู่, ฐานข้อมูล `erp_system` มีอยู่ และค่า `DB_*` ใน `.env` ถูกต้อง จากนั้นรัน `php artisan config:clear`
-- **หน้าสมัครแจ้งว่าต้องมีคำเชิญ:** เปิดหน้าสมัครผ่านลิงก์คำเชิญที่ยังไม่หมดอายุและยังไม่ถูกใช้ คำเชิญปัจจุบันหมดอายุใน 3 วัน
+- **เชื่อมต่อฐานข้อมูลไม่ได้:** ตรวจว่า PostgreSQL ทำงานอยู่, มีฐานข้อมูล `erp_system` และ `DB_USERNAME` ใน `.env` ตรงกับผู้ใช้ PostgreSQL จากนั้นรัน `php artisan config:clear` (บน WSL เริ่มบริการด้วย `sudo service postgresql start`)
+- **PHP แจ้งว่าไม่พบ pgsql:** ตรวจผล `php -m | grep -Ei 'pdo_pgsql|pgsql'`; บน Ubuntu ติดตั้งส่วนเชื่อมต่อด้วย `sudo apt install php-pgsql`
+- **หน้าสมัครแจ้งว่าต้องมีคำเชิญ:** สมัครผ่านลิงก์คำเชิญที่ยังไม่หมดอายุและยังไม่ถูกใช้
 - **หน้าเว็บหา Vite manifest ไม่พบ:** ตรวจว่ารัน `npm run dev` อยู่ หรือรัน `npm run build` ใหม่
 - **พอร์ต 8000 ถูกใช้งาน:** ใช้ `php artisan serve --port=8001` และแก้ `APP_URL` ให้ตรงกัน
-- **ไม่พบอีเมลใน inbox:** เป็นพฤติกรรมปกติของ Local ที่ใช้ `MAIL_MAILER=log`; ตรวจอีเมลที่ `storage/logs/laravel.log` หรือกำหนด SMTP ก่อน
+- **ไม่พบอีเมลใน inbox:** เป็นปกติสำหรับ Local; ตรวจลิงก์ใน `storage/logs/laravel.log` หรือตั้งค่า SMTP
 
