@@ -1,6 +1,6 @@
 # ERP System
 
-ระบบ ERP ขนาดเล็กสำหรับจัดการทีม สมาชิก และสินค้า พัฒนาด้วย Laravel, PostgreSQL, และ React 
+ระบบ ERP System สำหรับจัดการทีม สมาชิก และสินค้า พัฒนาด้วย Laravel, PostgreSQL, และ React 
 
 ## เทคโนโลยีและเครื่องมือ
 
