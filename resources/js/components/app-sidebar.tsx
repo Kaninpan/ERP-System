@@ -1,5 +1,12 @@
 import { Link, usePage } from '@inertiajs/react';
-import { LayoutGrid, Package, Tags, UsersRound, Warehouse } from 'lucide-react';
+import {
+    ChartNoAxesCombined,
+    LayoutGrid,
+    Package,
+    Tags,
+    UsersRound,
+    Warehouse,
+} from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -8,6 +15,7 @@ import { index as productsIndex } from '@/routes/products';
 import { index as categoriesIndex } from '@/routes/categories';
 import { index as inventoryIndex } from '@/routes/inventory';
 import { index as teamsIndex } from '@/routes/teams';
+import { index as reportsIndex } from '@/routes/reports';
 import {
     Sidebar,
     SidebarContent,
@@ -56,6 +64,15 @@ export function AppSidebar() {
             href: teamsIndex(),
             icon: UsersRound,
         },
+        ...(page.props.currentTeam
+            ? [
+                  {
+                      title: 'รายงาน',
+                      href: reportsIndex(page.props.currentTeam.slug),
+                      icon: ChartNoAxesCombined,
+                  },
+              ]
+            : []),
     ];
 
     return (
