@@ -16,7 +16,8 @@ type InventoryProduct = {
 
 type Props = {
     team: ProductTeam;
-    canManageInventory: boolean;
+    canRecordStockMovements: boolean;
+    canCreateProducts: boolean;
     products: {
         data: InventoryProduct[];
         prev_page_url: string | null;
@@ -35,7 +36,8 @@ function formatQuantity(quantity: string): string {
 
 export default function InventoryIndex({
     team,
-    canManageInventory,
+    canRecordStockMovements,
+    canCreateProducts,
     products,
 }: Props) {
     return (
@@ -113,7 +115,7 @@ export default function InventoryIndex({
                                         />
                                     </div>
 
-                                    {canManageInventory ? (
+                                    {canRecordStockMovements ? (
                                         <Button
                                             variant="outline"
                                             className="sm:min-w-32"
@@ -142,7 +144,7 @@ export default function InventoryIndex({
                         <p className="mt-1 text-sm text-muted-foreground">
                             เพิ่มสินค้าเพื่อเริ่มจัดการจำนวนในคลัง
                         </p>
-                        {canManageInventory ? (
+                        {canCreateProducts ? (
                             <Button className="mt-4" asChild>
                                 <Link href={createProduct(team.slug)}>
                                     <PackagePlus /> เพิ่มสินค้า

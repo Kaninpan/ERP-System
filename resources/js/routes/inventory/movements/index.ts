@@ -111,7 +111,7 @@ index.form = indexForm
 
 /**
 * @see \App\Http\Controllers\Inventory\InventoryController::store
-* @see app/Http/Controllers/Inventory/InventoryController.php:69
+* @see app/Http/Controllers/Inventory/InventoryController.php:71
 * @param current_team - Default: '$currentTeam'
 * @route '/{current_team?}/inventory/{product}/movements'
 */
@@ -127,7 +127,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\Inventory\InventoryController::store
-* @see app/Http/Controllers/Inventory/InventoryController.php:69
+* @see app/Http/Controllers/Inventory/InventoryController.php:71
 * @param current_team - Default: '$currentTeam'
 * @route '/{current_team?}/inventory/{product}/movements'
 */
@@ -158,7 +158,7 @@ store.url = (args: { current_team?: string | number, product: string | number } 
 
 /**
 * @see \App\Http\Controllers\Inventory\InventoryController::store
-* @see app/Http/Controllers/Inventory/InventoryController.php:69
+* @see app/Http/Controllers/Inventory/InventoryController.php:71
 * @param current_team - Default: '$currentTeam'
 * @route '/{current_team?}/inventory/{product}/movements'
 */
@@ -169,7 +169,7 @@ store.post = (args: { current_team?: string | number, product: string | number }
 
 /**
 * @see \App\Http\Controllers\Inventory\InventoryController::store
-* @see app/Http/Controllers/Inventory/InventoryController.php:69
+* @see app/Http/Controllers/Inventory/InventoryController.php:71
 * @param current_team - Default: '$currentTeam'
 * @route '/{current_team?}/inventory/{product}/movements'
 */
@@ -180,7 +180,7 @@ const storeForm = (args: { current_team?: string | number, product: string | num
 
 /**
 * @see \App\Http\Controllers\Inventory\InventoryController::store
-* @see app/Http/Controllers/Inventory/InventoryController.php:69
+* @see app/Http/Controllers/Inventory/InventoryController.php:71
 * @param current_team - Default: '$currentTeam'
 * @route '/{current_team?}/inventory/{product}/movements'
 */

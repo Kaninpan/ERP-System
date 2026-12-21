@@ -112,7 +112,7 @@ index.form = indexForm
 
 /**
 * @see \App\Http\Controllers\Inventory\InventoryController::edit
-* @see app/Http/Controllers/Inventory/InventoryController.php:41
+* @see app/Http/Controllers/Inventory/InventoryController.php:43
 * @param current_team - Default: '$currentTeam'
 * @route '/{current_team?}/inventory/{product}/adjust'
 */
@@ -128,7 +128,7 @@ edit.definition = {
 
 /**
 * @see \App\Http\Controllers\Inventory\InventoryController::edit
-* @see app/Http/Controllers/Inventory/InventoryController.php:41
+* @see app/Http/Controllers/Inventory/InventoryController.php:43
 * @param current_team - Default: '$currentTeam'
 * @route '/{current_team?}/inventory/{product}/adjust'
 */
@@ -159,7 +159,7 @@ edit.url = (args: { current_team?: string | number, product: string | number } |
 
 /**
 * @see \App\Http\Controllers\Inventory\InventoryController::edit
-* @see app/Http/Controllers/Inventory/InventoryController.php:41
+* @see app/Http/Controllers/Inventory/InventoryController.php:43
 * @param current_team - Default: '$currentTeam'
 * @route '/{current_team?}/inventory/{product}/adjust'
 */
@@ -170,7 +170,7 @@ edit.get = (args: { current_team?: string | number, product: string | number } |
 
 /**
 * @see \App\Http\Controllers\Inventory\InventoryController::edit
-* @see app/Http/Controllers/Inventory/InventoryController.php:41
+* @see app/Http/Controllers/Inventory/InventoryController.php:43
 * @param current_team - Default: '$currentTeam'
 * @route '/{current_team?}/inventory/{product}/adjust'
 */
@@ -181,7 +181,7 @@ edit.head = (args: { current_team?: string | number, product: string | number } 
 
 /**
 * @see \App\Http\Controllers\Inventory\InventoryController::edit
-* @see app/Http/Controllers/Inventory/InventoryController.php:41
+* @see app/Http/Controllers/Inventory/InventoryController.php:43
 * @param current_team - Default: '$currentTeam'
 * @route '/{current_team?}/inventory/{product}/adjust'
 */
@@ -192,7 +192,7 @@ const editForm = (args: { current_team?: string | number, product: string | numb
 
 /**
 * @see \App\Http\Controllers\Inventory\InventoryController::edit
-* @see app/Http/Controllers/Inventory/InventoryController.php:41
+* @see app/Http/Controllers/Inventory/InventoryController.php:43
 * @param current_team - Default: '$currentTeam'
 * @route '/{current_team?}/inventory/{product}/adjust'
 */
@@ -203,7 +203,7 @@ editForm.get = (args: { current_team?: string | number, product: string | number
 
 /**
 * @see \App\Http\Controllers\Inventory\InventoryController::edit
-* @see app/Http/Controllers/Inventory/InventoryController.php:41
+* @see app/Http/Controllers/Inventory/InventoryController.php:43
 * @param current_team - Default: '$currentTeam'
 * @route '/{current_team?}/inventory/{product}/adjust'
 */

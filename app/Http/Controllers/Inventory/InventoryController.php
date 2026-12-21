@@ -23,10 +23,12 @@ class InventoryController extends Controller
     public function index(Request $request): Response
     {
         $team = $this->currentTeam($request);
+        $role = $request->user()->teamRole($team);
 
         return Inertia::render('inventory/index', [
             'team' => $this->teamData($team),
-            'canManageInventory' => $request->user()->teamRole($team)?->isAtLeast(TeamRole::Admin) ?? false,
+            'canRecordStockMovements' => $role?->isAtLeast(TeamRole::Member) ?? false,
+            'canCreateProducts' => $role?->isAtLeast(TeamRole::Admin) ?? false,
             'products' => $team->products()
                 ->with('category')
                 ->orderBy('name')
